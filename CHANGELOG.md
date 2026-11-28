@@ -5,6 +5,29 @@ npm as `zyntry-verdict`; the hosted courtroom deploys continuously and is
 identified by the date it shipped. Every fix listed here was disclosed
 publicly in the records at the time it happened.
 
+## Nov 29, 2026
+
+### Added
+
+- CLI 0.1.16 on npm: the learning loop in the hosted client.
+  - `zv learn <verdictId>` exports the validated training data from a
+    completed verdict, every example with full provenance.
+  - `zv evaluate <caseId>` runs N verdicts and records the capability
+    snapshot with Wilson 95% confidence intervals, streamed live like
+    `zv run`.
+  - `zv compare <caseId>` is the promotion gate: before/after aggregates,
+    adopt only when the confidence intervals separate.
+- POST /v1/evaluations on the gateway: the evaluation as a streaming route
+  mirroring /v1/verdicts. The record persists before any run starts and
+  aggregates compute live from the verdicts table.
+
+### Proven live
+
+- An evaluation interrupted by a network storm mid-stream lost nothing. The
+  record had already persisted, the verdict completed on the watchdog, and
+  compare reported the run as in flight until it landed, then served the
+  final aggregate. The CLI now says exactly that instead of crashing.
+
 ## Nov 28, 2026
 
 ### Added
