@@ -1,0 +1,152 @@
+# Changelog
+
+All notable changes to Zyntry Verdict. Dates are UTC. The CLI is versioned on
+npm as `zyntry-verdict`; the hosted courtroom deploys continuously and is
+identified by the date it shipped. Every fix listed here was disclosed
+publicly in the records at the time it happened.
+
+## Nov 28, 2026
+
+### Added
+
+- The learning loop: verified courtroom outcomes become training data.
+  - `zv learn` extracts validated outcomes into training JSONL. Every
+    example carries full provenance: the claim, the evidence, the standard,
+    the environment, the adjudication round. Bad lessons are filtered out:
+    only refuted claims with complete evidence chains produce exploit pairs.
+  - `zv evaluate` runs N verdicts and records capability snapshots with
+    Wilson 95% confidence intervals.
+  - Over MCP: `zyntry_run_evaluation` (N runs, cost stated up front),
+    `zyntry_compare_capability` (the promotion gate: adopt a post-trained
+    model only when the confidence intervals separate),
+    `zyntry_extract_training_data` (the validated examples behind a verdict).
+  - Evaluations are stored in D1 (migration 0009) and their aggregates are
+    computed live from the verdicts table, so a measurement never depends
+    on the client that started it surviving.
+- MCP surface doubled, 10 to 20 tools. New tools:
+  - `zyntry_list_precedents`: the precedent ledger with full test content
+    and provenance.
+  - `zyntry_case_status`: live mid-trial progress (round, actions, claims).
+  - `zyntry_get_transcript`: the structural record of a verdict, every
+    action, claim, and evidence item.
+  - `zyntry_usage`: itemized billing history with totals per kind.
+  - `zyntry_rotate_key`: atomic API key rotation.
+  - `zyntry_configure_model`: hosted BYOK configuration through MCP.
+  - `zyntry_list_verdicts`: recent verdicts, the recovery path for
+    interrupted submissions.
+- Engine: `extractTrainingExamples` is the single extraction source shared
+  by the CLI, the hosted container, and MCP. The container summary now
+  carries `hiddenPass` and `trainingExamples` home from every verdict.
+- The runner Durable Object now captures the full state snapshot, persists
+  a size-guarded transcript at completion, and reports live progress.
+- Seven new extractor tests; the suite stands at 110 passing.
+
+### Fixed
+
+- The MCP 522 deadlock. Three of the original ten tools (`submit_run`,
+  `get_verdict`, `verify_and_fix`) returned `error code: 522` on every
+  call: a Worker fetching its own public URL can deadlock on the same
+  isolate. All verdict starts now run in-process through a shared
+  `startVerdict`, and `get_verdict` reads the database directly. Zero
+  self-fetches remain in the MCP surface. Found while smoke testing the
+  new evaluation tools, verified fixed live the same day.
+- Lost measurements. Evaluation snapshots were written only when the
+  calling client survived the whole batch, so a client that timed out lost
+  the record while the verdicts still completed on the watchdog. Run lists
+  are now persisted before and during the batch and aggregates are
+  computed live from the verdicts table. A timed-out client loses nothing.
+- Training-data honesty. Proponent fixes on runs that failed the sealed
+  standard were labeled as positive training examples. They are now
+  labeled negative with the rationale stating what actually happened.
+  Training a model on failing fixes taught it to reproduce them.
+
+### Security
+
+- `zyntry_rotate_key` rotates the credential atomically: the key row plus
+  usage, verdicts, and topup history move in one D1 batch.
+- `zyntry_configure_model` shares validation with the HTTP provider route;
+  provider keys are AES-GCM encrypted at rest and decrypted only in memory
+  inside the user's own verdict container. Provider `custom` now requires
+  an explicit `defaultModel`.
+- Every verdict-scoped MCP tool checks ownership against the calling key.
+
+### Proven live
+
+- A verdict killed mid-run by a network storm completed as
+  `resolved-verified` on the watchdog, with no client attached.
+- The promotion gate refused to declare a 0-for-1 versus 1-for-1 comparison
+  a significant improvement, which is statistically correct. The court
+  would not let its own maker claim victory on thin data.
+
+## Nov 21 to 27, 2026: launch week
+
+### Added
+
+- Public launch: the CLI on npm and the hosted courtroom at
+  verdict.zyntry.space.
+- `zv init` (CLI 0.1.4): scans any repo and generates a validated case
+  definition. The courtroom works on any project, not just demo packs.
+- MIT license for the CLI (0.1.13).
+- `zv demo` (0.1.14): free courtroom stream, no signup, no key.
+- CLI 0.1.15: welcome screen, update checker, poll-to-terminal streaming,
+  17 commands including `explain`, `gate`, `watch`, `certify`, and
+  `standards`.
+- Hosted platform: real tools rather than rehearsal fixtures, a
+  watchdog-alarm Durable Object so verdicts complete regardless of client
+  disconnects, a zombie sweep that refunds interrupted verdicts,
+  heartbeat streams, and line-buffered NDJSON.
+- MCP server: 4 to 10 tools, including `verify_and_fix` (the agent
+  self-correction loop) and `init_case` (the agent generates its own case
+  from its workspace).
+- The precedent ledger: challenger exploit tests are promoted into the
+  sealed standard and rejoin every future run of the case. The bar rises
+  with every verdict.
+- Two non-code case packs with zero engine changes: infrastructure policy
+  (CIS-derived sealed standard; public checks passed 5 of 5 while the
+  sealed standard caught SSH open to the internet, unencrypted payment
+  receipts, and owner-role service accounts) and data analysis (sealed
+  statistical standard; public tests passed 4 of 4 while the sealed
+  standard caught a 28.5% revenue understatement and a best segment
+  crowned by the wrong metric).
+- Category vision published on every surface: verifies what the machines
+  make. Code, infrastructure, analysis.
+- Docs mirrors at verdict.zyntry.space/docs/results, /docs/dogfood, and
+  /docs/security-audit.
+- Optional email capture on signup.
+
+### Changed
+
+- Token efficiency on by default: cases close after 8 stalled rounds,
+  rejection reactions are skipped, the magistrate runs on the cheap tier.
+  billing-service had burned 150 calls in exactly the stall state this
+  closes.
+
+### Fixed
+
+- The react-protocol bug, disclosed Nov 23: three frontier models
+  (llama-3.3-70b, llama-3.1-8b, glm-4.7) silently answered the court's
+  reaction requests with new proposals instead of reactions. The parser
+  recorded nothing: zero claims formed across more than 100 live calls
+  while the system looked like it was working. After the fix, glm-4.7
+  returns 4 evidence-cited claims per reaction.
+- Nine production bugs found, fixed, and disclosed during launch week,
+  with the records public.
+
+### Security
+
+- 29 of 29 audit checks passed: 20 of 20 automated pentest plus 9 of 9
+  new-surface checks (demo rate limit, `init_case` path traversal and
+  injection, cross-tenant isolation).
+- Container hardening: non-root, egress allowlist, 15-minute wall clock,
+  automatic refunds for interrupted verdicts.
+
+## Before launch
+
+- The courtroom engine: three adversarial agents with separated interests
+  (investigator, challenger, proponent), sealed standards executed
+  physically outside the agent sandbox, claim statuses derived by the court
+  from executed evidence rather than declared by the model.
+- The honesty record began before the product did: the court refused to
+  certify our own engine twice during dogfooding and both times it was
+  right, the harness was broken. billing-service, one of our own case
+  packs, went 0 for 5 against the court. All of it published.
