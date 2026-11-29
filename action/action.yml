@@ -1,0 +1,35 @@
+name: "Zyntry Verdict"
+description: "Adversarial verification for AI-generated work: three agents put your code on trial against sealed standards the code cannot read. Fails the workflow unless the court returns resolved-verified."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  case:
+    description: "Installed case pack id. Omit to auto-detect .zyntry.case.json at the repo root (generate one with: npx zyntry-verdict@latest init)."
+    required: false
+    default: ""
+  mode:
+    description: "route (cheap triage first, $0.03) or courtroom (always the full trial, $0.75)."
+    required: false
+    default: "route"
+  gateway:
+    description: "Zyntry Verdict gateway URL."
+    required: false
+    default: "https://verdict.zyntry.space"
+  key:
+    description: "Zyntry Verdict API key. Store it as a secret and pass ${{ secrets.ZV_KEY }}."
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Run the courtroom
+      shell: bash
+      env:
+        ZV_KEY: ${{ inputs.key }}
+        ZV_GATEWAY: ${{ inputs.gateway }}
+      run: |
+        if [ -n "${{ inputs.case }}" ]; then
+          npx --yes zyntry-verdict@latest run "${{ inputs.case }}" --mode "${{ inputs.mode }}"
+        else
+          npx --yes zyntry-verdict@latest run --mode "${{ inputs.mode }}"
+        fi
