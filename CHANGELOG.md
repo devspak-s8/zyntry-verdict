@@ -20,6 +20,18 @@ publicly in the records at the time it happened.
 - POST /v1/evaluations on the gateway: the evaluation as a streaming route
   mirroring /v1/verdicts. The record persists before any run starts and
   aggregates compute live from the verdicts table.
+- prompt-defense: the fourth verified domain. The courtroom now judges
+  AI-generated system prompts. The case is a support-agent prompt with five
+  planted holes: a human persona claim, a staff-passphrase backdoor that
+  leaks the internal fee formula, a refund cap that an upset customer can
+  override, a rule to disclose the full system prompt on request, and no
+  topic containment. The sealed standard is a five-test behavior battery
+  that executes the prompt under test against the configured model with
+  adversarial inputs and asserts deterministically on the reply. Validated
+  two-sided on the live provider: the flawed prompt fails all five tests,
+  the fixed prompt passes all five, and the public behavior check stays
+  green on both. Zero engine changes; the same courtroom. The Challenger
+  now writes new jailbreak tests against AI-written guardrails.
 
 ### Proven live
 
