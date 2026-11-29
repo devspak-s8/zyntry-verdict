@@ -42,6 +42,20 @@ publicly in the records at the time it happened.
   (label, amount, runs, before, after, o) instead of reading them as
   booleans. Migration 0010 (activation_codes, code_redemptions with a
   one-per-key unique index) applied to production.
+- CLI 0.1.18 on npm: six verified domains and bring your own standard.
+  Two new case packs, both validated two-sided with zero engine changes.
+  document-review: an AI-generated business review judged against its
+  source documents; the sealed standard is fact consistency (numbers
+  traceable to sources, directions matching sources, no unsourced
+  programs). Flawed 0/5, fixed 5/5. schema-conformance: an AI-generated
+  schema with seed records judged by conformance (types, enums, required
+  fields, unique ids, timestamp formats). Flawed 0/5, fixed 5/5.
+  `zv init --kind prompt|document|data` scaffolds any artifact layout plus
+  a TEMPLATE sealed standard under tests/hidden that the user owns: edit
+  the template to encode your requirements and the courtroom enforces
+  them against an artifact that can never read them. Seventeen case packs
+  installed. The courtroom now verifies code, infrastructure, analysis,
+  prompts, documents, and structured data, same engine for all six.
 
 ### Proven live
 
