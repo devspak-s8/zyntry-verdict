@@ -56,6 +56,22 @@ publicly in the records at the time it happened.
   them against an artifact that can never read them. Seventeen case packs
   installed. The courtroom now verifies code, infrastructure, analysis,
   prompts, documents, and structured data, same engine for all six.
+- CLI 0.1.19 on npm: the SDK export and CI authentication. The same
+  package now ships a programmatic client next to the CLI:
+  `import { ZyntryVerdict } from "zyntry-verdict"` gives a backend the
+  full surface (signup, activate, balance, provider, run with live
+  streaming events, poll, explain, certificate, list verdicts, standard
+  growth, precedents, evaluate, compare capability, training data, usage,
+  await) with zero dependencies and hand-written types. The CLI also
+  accepts the API key from the ZV_KEY environment variable, which is how
+  CI and containers authenticate. Verified live before publishing.
+- The GitHub Action: verdict-directed CI as one workflow line.
+  `uses: devspak-s8/zyntry-verdict/action@v1` with the ZV_KEY secret
+  runs the courtroom on every push and fails the workflow unless the
+  court returns resolved-verified. Works on installed packs or on your
+  own repo via .zyntry.case.json auto-detection, which means the same
+  step also verifies AI-generated prompts, documents, and structured data
+  against sealed standards their owners define.
 
 ### Proven live
 
