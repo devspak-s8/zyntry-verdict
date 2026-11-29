@@ -32,6 +32,16 @@ publicly in the records at the time it happened.
   the fixed prompt passes all five, and the public behavior check stays
   green on both. Zero engine changes; the same courtroom. The Challenger
   now writes new jailbreak tests against AI-written guardrails.
+- CLI 0.1.17 on npm: activation codes, the partnership mechanic.
+  `zv activate <code>` redeems a code and credits land on the calling key
+  in one command. `zv code` mints codes (admin). Atomic single-use claim
+  before any credit moves, one redemption per key per code, throttled
+  attempts, codes formatted to survive being typed into a chat. Minting is
+  authenticated by an admin secret, not a user key. Also fixed in this
+  release: the CLI flag parser now takes values for the learning-loop flags
+  (label, amount, runs, before, after, o) instead of reading them as
+  booleans. Migration 0010 (activation_codes, code_redemptions with a
+  one-per-key unique index) applied to production.
 
 ### Proven live
 
