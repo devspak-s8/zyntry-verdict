@@ -72,6 +72,13 @@ publicly in the records at the time it happened.
   own repo via .zyntry.case.json auto-detection, which means the same
   step also verifies AI-generated prompts, documents, and structured data
   against sealed standards their owners define.
+- CLI 0.1.20 on npm: the demo discloses its own nature. The free demo
+  runs the real courtroom machinery on the real case with the real sealed
+  standard, but the agents' brains are the scripted mock provider, and
+  the banner now says exactly that: "Real courtroom machinery, scripted
+  agent brains: a recorded trial. Your real verdicts run the same
+  machinery on your own model key." The one place the product did not
+  say a rehearsal from a real run now says so.
 
 ### Proven live
 
