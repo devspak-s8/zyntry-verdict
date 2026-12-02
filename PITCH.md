@@ -29,11 +29,12 @@ permanently. The bug caught on run one can never silently return on run
 forty. That precedent ledger is the moat: it compounds with every verdict
 and only exists inside our platform.
 
-## Live traction (day 30)
+## Live traction (month one)
 
-- 3,600+ npm downloads, best day 1,142
-- 40 signups, 8 running on their own model keys (BYOK)
+- 3,857 npm downloads in the first 10 days, best day 1,142
+- 41 signups, 9 running on their own model keys (BYOK)
 - 29 completed verdicts on the hosted court
+- First partner pilot activated: $25 in credits redeemed on their own key
 - 6 verified domains shipped with zero engine changes: code,
   infrastructure config, data analysis, system prompts, business
   documents, structured data
